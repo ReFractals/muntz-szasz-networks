@@ -17,7 +17,7 @@ setup(
     description="Neural network architecture with learnable fractional power bases",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/[username]/muntz-szasz-networks",
+    url="https://github.com/ReFractals/muntz-szasz-networks",
     packages=find_packages(),
     classifiers=[
         "Development Status :: 3 - Alpha",
@@ -62,8 +62,8 @@ setup(
         "Müntz-Szász theorem",
     ],
     project_urls={
-        "Paper": "https://arxiv.org/abs/2024.XXXXX",
-        "Bug Reports": "https://github.com/[username]/muntz-szasz-networks/issues",
-        "Source": "https://github.com/[username]/muntz-szasz-networks",
+        "Paper": "https://arxiv.org/abs/2512.22222",
+        "Bug Reports": "https://github.com/ReFractals/muntz-szasz-networks/issues",
+        "Source": "https://github.com/ReFractals/muntz-szasz-networks",
     },
 )

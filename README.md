@@ -4,13 +4,7 @@
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-ee4c2c.svg)](https://pytorch.org/)
 
-<!-- arXiv badge will be added after submission -->
-
 **Neural Architectures with Learnable Power-Law Bases**
-
-<p align="center">
-  <img src="figures/msn_architecture.png" width="800" alt="MSN Architecture">
-</p>
 
 ## Overview
 
@@ -41,13 +35,13 @@ where $\{\mu_k, \lambda_k\}$ are **learned exponents**.
 ```bash
 git clone https://github.com/ReFractals/muntz-szasz-networks.git
 cd muntz-szasz-networks
-pip install -e .
+python -m pip install -e .
 ```
 
 ### Dependencies only
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ### Requirements
@@ -88,6 +82,7 @@ print(f"Learned even exponents: {mu.tolist()}")
 MSN requires special training techniques for stability:
 
 ```python
+import torch
 from msn import MSN, MSNTrainer
 
 model = MSN(dims=[1, 8, 8, 1])
@@ -99,11 +94,14 @@ trainer = MSNTrainer(
     exp_grad_clip=0.05,     # Clip exponent gradients
     use_muntz=True,         # Müntz divergence regularizer
     use_l1=True,            # Coefficient sparsity
+    device="cpu",
 )
 
-# Training loop
+# Example supervised training loop
+x = torch.rand(256, 1)
+y = torch.sqrt(x)
 for step in range(6000):
-    loss = compute_your_loss(model, data)
+    loss = torch.mean((model(x) - y) ** 2)
     metrics = trainer.step(loss)
     
     if step % 500 == 0:
@@ -186,47 +184,47 @@ where $D(\mu, \lambda) = \sum_k 1/\mu_k + \sum_k 1/\lambda_k$.
 
 ```
 muntz-szasz-networks/
-├── msn/                    # Core package
-│   ├── __init__.py        
-│   ├── layers.py          # MuntzEdge, MSNLayer, MSN
-│   ├── parameterizations.py  # Bounded exponent maps
-│   ├── regularizers.py    # Müntz divergence regularizer
-│   ├── training.py        # MSNTrainer with stabilization
-│   ├── baselines.py       # MLP baseline
-│   └── utils.py           # Utilities
-├── experiments/
-│   ├── supervised/        # √x, cusp, polynomial benchmarks
-│   └── pinn/              # Singular ODE, boundary-layer BVP
-├── notebooks/
-│   └── MSN_Demo.ipynb     # Interactive demonstration
-├── figures/               # Paper figures
+├── msn/                       # Installable Python package
+│   ├── __init__.py
+│   ├── layers.py
+│   ├── parameterizations.py
+│   ├── regularizers.py
+│   ├── training.py
+│   ├── baselines.py
+│   └── utils.py
+├── MSN_Demo.ipynb             # Interactive supervised and PINN demonstrations
+├── test_msn.py                # Automated unit and smoke tests
 ├── requirements.txt
+├── pyproject.toml
 ├── setup.py
 └── README.md
 ```
 
-## Reproducing Paper Results
+## Tests
 
-### Supervised Regression
-
-```bash
-cd experiments/supervised
-python run_all.py --seeds 0 1 2
-```
-
-### PINN Benchmarks
+From the repository root:
 
 ```bash
-cd experiments/pinn
-python run_sqrt_ode.py --seeds 0 1 2
-python run_boundary_layer.py --eps 0.05 0.02 --seeds 0 1 2
+python -m pip install -e ".[dev]"
+python -m pytest -q
 ```
 
-### Generating Figures
+The tests cover imports, forward evaluation, bounded exponent parameterisation,
+regularisation, exponent access, training and gradient flow.
+
+## Numerical demonstrations
+
+Install the notebook dependencies and launch the checked-in notebook:
 
 ```bash
-python scripts/generate_figures.py
+python -m pip install -e ".[notebooks]"
+jupyter notebook MSN_Demo.ipynb
 ```
+
+The notebook demonstrates supervised approximation of square-root functions,
+a singular ODE solved with a PINN, exponent inspection and comparison with an
+MLP baseline. It is an example of the original MSN architecture, not a complete
+reproduction package for all subsequent publications.
 
 ## Theoretical Background
 

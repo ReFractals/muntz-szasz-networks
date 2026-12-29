@@ -1,7 +1,7 @@
 """
 Basic tests for Müntz-Szász Networks.
 
-Run with: pytest tests/
+Run from the repository root: python -m pytest -q
 """
 
 import torch
